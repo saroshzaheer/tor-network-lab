@@ -2,6 +2,8 @@
 
 A private Tor-style network that runs entirely on one machine, built to show where onion routing protects you, where it does not, and what each defence costs.
 
+*Computer Networks course project.*
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20WSL2-lightgrey)
 ![Scope](https://img.shields.io/badge/network-loopback%20only-success)
