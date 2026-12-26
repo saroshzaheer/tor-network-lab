@@ -290,7 +290,7 @@
       sig.x.fillStyle = C.dim; sig.x.font = FONT; sig.x.textAlign = 'center'; sig.x.fillText(p, i * cw + cw / 2, 12);
       s.up.forEach((v, j) => { const bw = W2 / s.up.length; sig.x.fillStyle = C.cyan; sig.x.fillRect(x0 + j * bw, mid - (v / mx) * 44, bw - 1, (v / mx) * 44); });
       s.down.forEach((v, j) => { const bw = W2 / s.down.length; sig.x.fillStyle = C.mag; sig.x.fillRect(x0 + j * bw, mid, bw - 1, (v / mx) * 44); }); });
-    const { x, w, h } = fit($('#w-canvas')); const L = 100, R = 190, T = 10, rh = (h - T - 6) / rows.length;
+    const { x, w, h } = fit($('#wf-canvas')); const L = 100, R = 190, T = 10, rh = (h - T - 6) / rows.length;
     x.font = FONT; const base_x = L + base * (w - L - R);
     rows.forEach((r, i) => { const y = T + i * rh, bw = r.accuracy * (w - L - R);
       x.fillStyle = C.dim; x.textAlign = 'right'; x.fillText(r.defence, L - 8, y + rh * .62);
