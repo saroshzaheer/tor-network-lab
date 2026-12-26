@@ -1,0 +1,126 @@
+{
+ "source": "measured",
+ "when": "2026-12-19 19:17:58",
+ "tor_version": "Tor version 0.4.9.11.",
+ "partB_network": {
+  "relays": 30,
+  "exits": 6,
+  "geo": "on",
+  "churn_s": 60.0,
+  "keylog": true,
+  "clients": 6,
+  "evil_exit": true
+ },
+ "partA_network": {
+  "chutney_client": "/tmp/chut/nodes/011c",
+  "or_ports": "5000-5099",
+  "relays": 11
+ },
+ "latency": {
+  "tor": {
+   "50": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 140.7,
+    "total_ms_median": 257.2,
+    "total_ms_p90": 275.6,
+    "throughput_kBps": 199.1
+   },
+   "100": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 151.8,
+    "total_ms_median": 194.0,
+    "total_ms_p90": 209.5,
+    "throughput_kBps": 527.7
+   },
+   "250": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 187.7,
+    "total_ms_median": 247.6,
+    "total_ms_p90": 275.2,
+    "throughput_kBps": 1034.1
+   },
+   "500": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 194.9,
+    "total_ms_median": 287.1,
+    "total_ms_p90": 313.0,
+    "throughput_kBps": 1783.6
+   }
+  },
+  "onionsim": {
+   "50": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 1183.3,
+    "total_ms_median": 1267.2,
+    "total_ms_p90": 1490.5,
+    "throughput_kBps": 40.4
+   },
+   "100": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 1421.0,
+    "total_ms_median": 1510.0,
+    "total_ms_p90": 1981.5,
+    "throughput_kBps": 67.8
+   },
+   "250": {
+    "n": 7,
+    "errors": 0,
+    "ttfb_ms_median": 1141.0,
+    "total_ms_median": 1492.5,
+    "total_ms_p90": 2024.4,
+    "throughput_kBps": 171.5
+   },
+   "500": {
+    "n": 8,
+    "errors": 0,
+    "ttfb_ms_median": 1069.6,
+    "total_ms_median": 1544.3,
+    "total_ms_p90": 2045.5,
+    "throughput_kBps": 331.5
+   }
+  }
+ },
+ "wf": {
+  "tor": {
+   "accuracy": 0.9062,
+   "accuracy_mlp": 0.8854,
+   "baseline": 0.125,
+   "traces": 64,
+   "classes": [
+    "news",
+    "mail",
+    "bank",
+    "shop",
+    "video",
+    "forum",
+    "wiki",
+    "maps"
+   ],
+   "mean_cells": 266.5
+  },
+  "onionsim": {
+   "accuracy": 0.8958,
+   "accuracy_mlp": 0.9688,
+   "baseline": 0.125,
+   "traces": 64,
+   "classes": [
+    "news",
+    "mail",
+    "bank",
+    "shop",
+    "video",
+    "forum",
+    "wiki",
+    "maps"
+   ],
+   "mean_cells": 265.6
+  }
+ },
+ "notes": "Same SOCKS5/HTTP client, same web server and sites for both. Tor cells travel in TLS records (~543 bytes per 514-byte cell); OnionSim cells are bare 512-byte TCP payloads. Part B ran with country link delays (client in PK, relays in EU/US) and churn; the Chutney network has no added delay, so its downloads are faster: compare WF numbers directly, latency only with that in mind."
+}

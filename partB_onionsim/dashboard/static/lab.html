@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" data-theme="sky" data-style="comic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnionLab // War Room</title>
+<link rel="stylesheet" href="/lab.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<header id="top">
+  <div class="logo"><i></i><span>ONION<b>LAB</b></span><small>WAR ROOM</small><span class="kana">戦場</span></div>
+  <div class="chips">
+    <span class="chip" id="chip-net"><span class="dot"></span>NETWORK …</span>
+    <span class="chip" id="chip-cells">CELLS 0</span>
+    <span class="chip" id="chip-circ">CIRCUITS 0</span>
+    <span class="chip" id="chip-alert">ALERTS 0</span>
+  </div>
+  <div id="themes" role="group" aria-label="theme"></div>
+  <button class="btn ghost sm" id="btn-voice" title="narration on/off">🔊 voice</button>
+  <a class="btn ghost sm" href="/">classic view</a>
+  <button class="btn hot" id="btn-cine">▶ Cinematic demo</button>
+</header>
+
+<section id="hero">
+  <div class="kana">オニオン・ラボ ✦ 攻撃 VS 防御</div>
+  <h1 data-t="Tor, attacked. Tor, defended.">Tor, attacked. Tor, defended.</h1>
+  <p>A private, <b>loopback-only</b> Tor you can break on purpose. Fourteen live labs: the five places real Tor does <b>not</b> protect you,
+  and the engineering that closes each gap. Every number below is computed, not drawn.</p>
+  <div class="cta">
+    <button class="btn hot" id="btn-cine2">▶ Play the 2-minute story</button>
+    <button class="btn" id="btn-all">Run every lab</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="s-guard">–</b><span>users de-anonymised · random guards</span></div>
+    <div class="stat"><b id="s-guard2">–</b><span>… with sticky guard</span></div>
+    <div class="stat"><b id="s-wf">–</b><span>page-guess accuracy · no defence</span></div>
+    <div class="stat"><b id="s-pow">–</b><span>real users served · flood + PoW</span></div>
+    <div class="stat"><b id="s-leak">–</b><span>exits caught tampering</span></div>
+  </div>
+</section>
+
+<main>
+  <div class="sec-title">01 · Live packet journey</div>
+  <div class="grid">
+    <section class="card wide" id="m-journey" style="--c1:var(--cyan);--c2:var(--violet)">
+      <span class="src live" id="src-journey">REAL CRYPTO</span>
+      <h2><span class="num">1</span>Packet journey: N layers, N hops (3 to 6)</h2>
+      <div class="fixes">Why Tor works: nobody on the path sees both who you are and what you said</div>
+      <div class="row">
+        <input type="text" id="j-msg" value="GET /secret-report HTTP/1.1" size="34" maxlength="120" aria-label="message">
+        <label class="mono" style="font-size:11px;color:var(--dim)">HOPS <select id="j-hops"><option value="3">3 (classic)</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="random" selected>random 3-6</option></select></label>
+        <button class="btn" id="j-go">Send through circuit</button>
+        <span class="mono" id="j-info" style="color:var(--dim);font-size:12px"></span>
+      </div>
+      <canvas class="c" id="j-canvas" height="300"></canvas>
+      <div id="jhex"></div>
+      <div class="feed" id="feed"></div>
+    </section>
+    <section class="card wide" id="m-ab" style="--c1:var(--amber);--c2:var(--cyan)">
+      <span class="src live">MEASURED · REAL TOR vs ONIONSIM</span>
+      <h2><span class="num">14</span>Part A vs Part B: real Tor (Chutney) against OnionSim, same client, same sites</h2>
+      <div class="fixes">Download latency and website-fingerprinting accuracy, measured the same way on both networks</div>
+      <div class="row"><button class="btn" id="ab-go">Load comparison</button><span class="mono dim" id="ab-info" style="font-size:12px"></span></div>
+      <div class="two"><div><canvas class="c" id="ab-lat" height="220"></canvas></div><div><canvas class="c" id="ab-wf" height="220"></canvas></div></div>
+      <pre class="mono dim" id="ab-how" style="font-size:11px;white-space:pre-wrap" hidden></pre>
+    </section>
+    <section class="card wide" id="m-walk" style="--c1:var(--lime);--c2:var(--cyan)">
+      <span class="src live" id="src-walk">LIVE CAPTURE ON lo · REAL CELLS</span>
+      <h2><span class="num">13</span>Packet Walk: a real circuit, captured and decrypted hop by hop</h2>
+      <div class="fixes">Pick relays from the live consensus, send text or a file, then step through every frame that was really on the wire</div>
+      <div class="row"><span class="mono" id="w-topo" style="font-size:12px;color:var(--dim)">loading consensus…</span><button class="btn sm ghost" id="w-refresh">↻ consensus</button></div>
+      <div class="row"><label class="mono dim" style="font-size:11px">1 · HOPS <select id="w-hops"><option>3</option><option selected>4</option><option>5</option><option>6</option><option value="random">random</option></select></label>
+        <button class="btn hot" id="w-auto">🎲 Auto-select path</button><button class="btn" id="w-find">Candidate paths</button><span class="mono dim" id="w-pinfo" style="font-size:12px">or click one relay in every column of the map</span></div>
+      <div class="wk-paths" id="w-paths"></div>
+      <div class="row">
+        <label class="mono dim" style="font-size:11px">2 · WHAT TO SEND <select id="w-mode"><option value="text">text message</option><option value="upload">upload a file</option><option value="download">download a file</option></select></label>
+        <input type="text" id="w-text" value="GET /secret-report HTTP/1.1" size="34" maxlength="400" aria-label="text">
+        <input type="file" id="w-file" hidden><button class="btn ghost" id="w-pick" hidden>Choose file…</button><span class="mono dim" id="w-fname" style="font-size:12px" hidden></span>
+        <select id="w-dl" hidden aria-label="file to download"></select>
+        <button class="btn hot" id="w-prep">3 · Send through the real network</button>
+      </div>
+      <div class="row" id="w-ctl" hidden>
+        <button class="btn hot" id="w-next">▶ Next frame</button><button class="btn" id="w-cell">⏭ Follow this cell</button><button class="btn ghost" id="w-all">⏩ Play all</button><button class="btn ghost" id="w-reset">↺ Reset</button>
+        <span class="mono" id="w-state" style="font-size:12px;color:var(--dim)"></span>
+      </div>
+      <canvas class="c" id="w-canvas" height="400"></canvas>
+      <div class="wk-result" id="w-result"></div>
+      <div class="ws-bar"><span class="mono dim" style="font-size:11px">WIRESHARK · capture at</span>
+        <select id="w-cap"></select><label class="mono dim" style="font-size:11px"><input type="checkbox" id="w-in"> I am inside this node (use its key from the relay key log)</label>
+        <input type="text" id="w-filter" placeholder="display filter, e.g. EXTEND or 127.0.1.2" size="26"><span class="mono dim" id="w-cnt" style="font-size:11px"></span>
+        <button class="btn sm" id="w-pcap" hidden>⬇ .pcap for Wireshark</button></div>
+      <div class="ws">
+        <div class="ws-list"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Len</th><th>Info</th></tr></thead><tbody id="w-rows"></tbody></table></div>
+        <div class="ws-det"><div class="ws-tree" id="w-tree"><p class="dim mono" style="font-size:12px">Select a packet above.</p></div>
+          <div><div class="ws-tabs"><button class="btn sm" id="w-t1">as captured</button><button class="btn sm ghost" id="w-t2">inside the node</button></div><pre class="ws-hex" id="w-hex"></pre></div></div>
+        <div class="ws-know" id="w-know"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sec-title">02 · Where Tor does not protect you, and what we built about it</div>
+  <div class="grid">
+    <section class="card" id="m-guard" style="--c1:var(--cyan);--c2:var(--violet)">
+      <span class="src model" id="src-guard">MONTE CARLO</span>
+      <h2><span class="num">2</span>Guard Monte Carlo</h2>
+      <div class="fixes">Long-term profiling: new entry relay every circuit means an attacker eventually sits on both ends</div>
+      <div class="row">
+        <label>attacker relays <output id="o-fg">5%</output><input type="range" id="g-f" min="1" max="20" value="5"></label>
+        <label>days <output id="o-gd">365</output><input type="range" id="g-d" min="60" max="730" step="5" value="365"></label>
+        <button class="btn" id="g-go">Simulate</button>
+      </div>
+      <canvas class="c" id="g-canvas" height="260"></canvas>
+      <div class="legend"><span><i style="background:var(--red)"></i>random guard per circuit</span><span><i style="background:var(--lime)"></i>sticky 1 guard</span><span><i style="background:var(--amber)"></i>sticky 3 guards</span></div>
+      <div class="big"><div class="kpi"><b class="bad" id="g-k1">–</b><span>RANDOM → DE-ANONYMISED</span></div><div class="kpi"><b class="good" id="g-k2">–</b><span>STICKY → DE-ANONYMISED</span></div><div class="kpi"><b id="g-k3">–</b><span>SIM TIME</span></div></div>
+      <div class="meas"><div class="row"><span class="src live" style="position:static">MEASURED</span><button class="btn sm" id="g-live-go">⚡ Measure on the live network</button><span class="mono dim" id="g-live-info" style="font-size:11px">real users build real circuits for N days; same attacker vs random and sticky guards</span></div>
+        <canvas class="c" id="g-live" height="170"></canvas></div>
+    </section>
+
+    <section class="card" id="m-wf" style="--c1:var(--mag);--c2:var(--amber)">
+      <span class="src model" id="src-wf">TRACE MODEL + kNN</span>
+      <h2><span class="num">3</span>Website-fingerprinting lab</h2>
+      <div class="fixes">Encryption hides content, not the shape of traffic: an observer guesses the page from packet sizes</div>
+      <div class="row"><button class="btn" id="w-go">Attack + test defences</button><label>traces / page <output id="o-wp">24</output><input type="range" id="w-n" min="10" max="60" value="24"></label></div>
+      <canvas class="c" id="w-sig" height="120"></canvas>
+      <canvas class="c" id="w-canvas" height="250" style="margin-top:10px"></canvas>
+      <div class="row"><button class="btn sm" id="w-meas-go">★ Show MEASURED (real cells)</button><button class="btn sm ghost" id="w-meas-re">↻ Re-measure live (~2 min)</button></div>
+      <div class="meas" id="w-meas" hidden></div>
+      <div class="note" id="w-note">Honest result: padding and random delay barely move accuracy. Only constant-rate tunnels do, and they cost real bandwidth and latency.</div>
+    </section>
+
+    <section class="card" id="m-pow" style="--c1:var(--lime);--c2:var(--cyan)">
+      <span class="src model" id="src-pow">MODEL + LIVE FLOOD</span>
+      <h2><span class="num">4</span>Onion-service flood vs Proof-of-Work</h2>
+      <div class="fixes">Anyone can DoS a hidden service with introduction requests: no IP to ban, no rate limit by address</div>
+      <div class="row">
+        <button class="btn" id="p-go">▶ Replay attack</button>
+        <button class="btn ghost" id="p-solve">Solve a real puzzle</button>
+        <label>flood req/s <output id="o-pa">3000</output><input type="range" id="p-a" min="500" max="10000" step="500" value="3000"></label>
+      </div>
+      <canvas class="c" id="p-canvas" height="260"></canvas>
+      <div class="legend"><span><i style="background:var(--red)"></i>queue, PoW OFF</span><span><i style="background:var(--lime)"></i>queue, PoW ON</span><span><i style="background:var(--violet)"></i>puzzle difficulty (bits)</span></div>
+      <div class="big"><div class="kpi"><b class="bad" id="p-k1">–</b><span>USERS SERVED · OFF (MODEL)</span></div><div class="kpi"><b class="good" id="p-k2">–</b><span>USERS SERVED · ON (MODEL)</span></div><div class="kpi"><b id="p-k3">–</b><span>PUZZLE (SOLVE / VERIFY)</span></div></div>
+      <div class="meas"><div class="row"><span class="src live" style="position:static">MEASURED</span><button class="btn sm" id="p-meas-go">★ Show measured flood</button><button class="btn sm hot" id="p-meas-re">⚡ Flood the live onion service</button>
+        <span class="mono dim" style="font-size:11px">real bots send valid INTRODUCE1 cells; real users open the .onion; ~3.5 min</span></div>
+        <div id="p-meas" hidden></div><canvas class="c" id="p-live" height="190" hidden></canvas><div class="mono dim" id="p-live-note" style="font-size:11px;margin-top:4px"></div></div>
+    </section>
+
+    <section class="card" id="m-timing" style="--c1:var(--red);--c2:var(--amber)">
+      <span class="src live">CORRELATION ATTACK</span>
+      <h2><span class="num">5</span>End-to-end timing attack</h2>
+      <div class="fixes">Watch the guard side and the exit side: matching traffic bursts links user to destination</div>
+      <div class="row">
+        <label>padding <output id="o-tp">0%</output><input type="range" id="t-p" min="0" max="100" value="0"></label>
+        <label>delay <output id="o-td">0ms</output><input type="range" id="t-d" min="0" max="300" step="10" value="0"></label>
+        <button class="btn hot" id="t-go">Run attack</button><button class="btn ghost" id="t-sweep">Defence sweep</button>
+      </div>
+      <canvas class="c" id="t-canvas" height="250"></canvas>
+      <div class="row"><button class="btn sm" id="t-meas-go">★ Show MEASURED (real capture)</button><button class="btn sm ghost" id="t-meas-re">↻ Re-measure live (~1 min, root)</button></div>
+      <div class="meas" id="t-meas" hidden></div>
+      <div class="note" id="t-note">Attacker's job: out of 20 flows, pick the matching one. Random guessing = 5%.</div>
+    </section>
+
+    <section class="card wide" id="m-human" style="--c1:var(--red);--c2:var(--mag)">
+      <span class="src live" id="src-human">LIVE EVIL EXIT</span>
+      <h2><span class="num">6</span>The human mistake: logging in over plain HTTP</h2>
+      <div class="fixes">Tor hides where you are, not what you type. The exit relay sees plaintext HTTP</div>
+      <div class="row"><button class="btn hot" id="h-go">☠ Alice logs in</button><span class="mono" style="color:var(--dim);font-size:12px">user alice · password lab-secret · through a malicious exit</span></div>
+      <div class="scene">
+        <div class="pane http"><h3>HTTP :80 → exit relay reads everything</h3><div class="term" id="h-http"></div><div class="stamp r" id="h-s1">CREDENTIALS STOLEN</div></div>
+        <div class="pane https"><h3>HTTPS :443 → exit sees only ciphertext</h3><div class="term" id="h-https"></div><div class="stamp g" id="h-s2">SAFE</div></div>
+      </div>
+      <div class="mit" id="h-mit"></div>
+    </section>
+
+    <section class="card" id="m-badexit" style="--c1:var(--amber);--c2:var(--red)">
+      <span class="src live" id="src-badexit">LIVE SCAN</span>
+      <h2><span class="num">7</span>Evil-exit scanner</h2>
+      <div class="fixes">A malicious exit can rewrite plain HTTP and nobody notices</div>
+      <div class="row"><button class="btn" id="b-go">Scan every exit</button><span class="mono" style="font-size:12px;color:var(--dim)">fetch via HTTP and HTTPS · compare SHA-256 · blacklist liars</span></div>
+      <div class="exits" id="b-exits"></div>
+    </section>
+
+    <section class="card" id="m-leak" style="--c1:var(--violet);--c2:var(--cyan)">
+      <span class="src live" id="src-leak">LIVE</span>
+      <h2><span class="num">8</span>Apps outside Tor · leak check</h2>
+      <div class="fixes">A browser exploit or any app that skips the proxy shows your real address</div>
+      <div class="row"><button class="btn" id="l-go">Compare what the server sees</button></div>
+      <div class="two">
+        <div class="srv"><h3 class="bad">APP BYPASSING THE PROXY</h3>server sees<div class="ip bad" id="l-d">–</div><span id="l-dn" style="color:var(--dim)"></span></div>
+        <div class="srv"><h3 class="good">APP THROUGH SOCKS5 → TOR</h3>server sees<div class="ip good" id="l-t">–</div><span id="l-tn" style="color:var(--dim)"></span></div>
+      </div>
+      <ul class="finds" id="l-adv"></ul>
+    </section>
+
+    <section class="card" id="m-opsec" style="--c1:var(--lime);--c2:var(--amber)">
+      <span class="src live">OPSEC GUARD</span>
+      <h2><span class="num">9</span>Opsec firewall in the client</h2>
+      <div class="fixes">Mistakes happen: the client should refuse to leak before bytes enter a circuit</div>
+      <div class="row">
+        <button class="btn sm ghost" data-preset="http">HTTP login</button><button class="btn sm ghost" data-preset="https">HTTPS login</button>
+        <button class="btn sm ghost" data-preset="leak">Leaks real IP</button><button class="btn sm ghost" data-preset="cookie">Cookie over HTTP</button>
+      </div>
+      <textarea id="o-req" spellcheck="false"></textarea>
+      <div class="row"><button class="btn" id="o-go">Inspect</button><span class="verdict mono" id="o-v"></span></div>
+      <ul class="finds" id="o-f"></ul>
+    </section>
+
+    <section class="card" id="m-fpr" style="--c1:var(--violet);--c2:var(--mag)">
+      <span class="src live">40 SIMULATED BROWSERS</span>
+      <h2><span class="num">10</span>Browser fingerprint uniformity</h2>
+      <div class="fixes">Fonts, screen, language, canvas make you unique even without cookies or IP</div>
+      <div class="row"><button class="btn" id="f-go">Make everyone identical</button><button class="btn ghost" id="f-raw">Reset</button></div>
+      <canvas class="c" id="f-canvas" height="260"></canvas>
+      <div class="big"><div class="kpi"><b id="f-k1">–</b><span>UNIQUE FINGERPRINTS</span></div><div class="kpi"><b id="f-k2">–</b><span>ENTROPY (BITS)</span></div><div class="kpi"><b id="f-k3">–</b><span>ANONYMITY SET</span></div></div>
+    </section>
+    <section class="card wide" id="m-arena" style="--c1:var(--red);--c2:var(--violet)">
+      <span class="src model" id="src-arena">REAL PATH SELECTION · SIMULATED USERS</span>
+      <h2><span class="num">12</span>Red-Team Arena: buy relays, hunt users</h2>
+      <div class="fixes">You are the adversary. Compromise relays within a budget; the defender picks guard policy, hops, HTTPS and padding</div>
+      <div class="row">
+        <label>network <select id="a-net"><option value="lab">lab (10 real relays)</option><option value="large">large (60 Tor-like relays)</option><option value="live">LIVE running network (real circuits)</option></select></label>
+        <span id="a-live" hidden><label>users <input type="number" id="a-users" min="2" max="25" value="16" style="width:4em"></label> <label>days <input type="number" id="a-days" min="1" max="60" value="12" style="width:4em"></label></span>
+        <label>budget <output id="a-bo">200</output><input type="range" id="a-b" min="50" max="600" step="10" value="200"></label>
+        <label>guards <select id="a-gm"><option value="random">random each circuit</option><option value="sticky-1" selected>sticky 1</option><option value="sticky-3">sticky 3</option></select></label>
+        <label>hops <select id="a-h"><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>HTTPS <output id="a-ho">30%</output><input type="range" id="a-https" min="0" max="100" value="30"></label>
+        <label>correlation success <output id="a-po">90%</output><input type="range" id="a-pc" min="30" max="100" value="90"></label>
+      </div>
+      <div class="row"><button class="btn hot" id="a-go">☠ Launch attack</button><button class="btn" id="a-auto">⚡ Auto-attacker (greedy)</button><button class="btn ghost" id="a-clear">clear</button><button class="btn ghost" id="a-duel">Defender duel table</button>
+        <input type="text" id="a-name" maxlength="16" placeholder="your name" size="12"><button class="btn sm" id="a-submit">Submit score</button><span class="mono" id="a-info" style="font-size:12px;color:var(--dim)"></span></div>
+      <div class="mono" id="a-live-info" style="font-size:12px;color:var(--lime);min-height:16px"></div>
+      <canvas class="c" id="a-map" height="250"></canvas>
+      <div class="two" style="margin-top:12px">
+        <div><canvas class="c" id="a-curve" height="210"></canvas>
+          <div class="big"><div class="kpi"><b class="bad" id="a-k1">–</b><span>USERS DE-ANONYMISED</span></div><div class="kpi"><b class="warn" id="a-k2">–</b><span>USERS WHOSE GUARD IS BAD</span></div><div class="kpi"><b id="a-k3">–</b><span>P(GUARD) × P(EXIT)</span></div></div></div>
+        <div><h3 class="mono" style="font-size:11px;letter-spacing:.14em;color:var(--dim);margin-bottom:6px">LEADERBOARD · highest de-anonymisation</h3><ol class="finds" id="a-board"></ol>
+          <h3 class="mono" style="font-size:11px;letter-spacing:.14em;color:var(--dim);margin:10px 0 6px">DUEL: auto-attacker vs defender settings</h3><div class="bars-sm" id="a-duelbox"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sec-title">11 · Threat board · six features + five problems</div>
+  <div class="board" id="board"></div>
+</main>
+
+<footer>ONIONLAB · LOOPBACK ONLY · NO PUBLIC TOR · EVERYTHING HERE RUNS ON 127.0.0.0/8</footer>
+
+<div id="cine">
+  <div class="vig"></div><div class="speed"></div><div class="bar t"></div><div class="bar b"></div>
+  <div class="ctl"><button class="btn sm" id="c-skip">skip ›</button><button class="btn sm ghost" id="c-stop">exit ✕</button></div>
+  <div class="cap"><div class="scene-n" id="c-n"></div><div class="head" id="c-h"></div><div class="line" id="c-l"></div></div>
+  <div class="prog" id="c-p"></div>
+</div>
+<div id="mascot" aria-hidden="true">
+  <div class="bubble" id="m-say"></div>
+  <svg id="m-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 22 C52 8 40 6 34 10 C42 12 48 18 52 28 Z" fill="#35c46a" stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 24 C62 6 74 0 84 3 C76 8 70 16 68 28 Z" fill="#52dd86" stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 24 C98 28 112 72 104 104 C98 130 78 144 60 144 C42 144 22 130 16 104 C8 72 22 28 60 24 Z" fill="#fff0cf" stroke="#2b1b4a" stroke-width="3.5"/>
+    <path d="M60 28 C44 52 40 96 60 142 M60 28 C76 52 80 96 60 142" fill="none" stroke="#e7c9ff" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M18 62 C18 20 102 20 102 62" fill="none" stroke="#2b1b4a" stroke-width="5" stroke-linecap="round"/>
+    <rect x="10" y="58" width="14" height="26" rx="7" fill="#ff4d9d" stroke="#2b1b4a" stroke-width="3"/>
+    <rect x="96" y="58" width="14" height="26" rx="7" fill="#ff4d9d" stroke="#2b1b4a" stroke-width="3"/>
+    <path d="M103 80 C104 96 92 100 80 100" fill="none" stroke="#2b1b4a" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="100" r="4" fill="#2b1b4a"/>
+    <g class="eye"><ellipse cx="44" cy="82" rx="12" ry="15" fill="#fff" stroke="#2b1b4a" stroke-width="3"/><ellipse cx="45" cy="85" rx="8" ry="11" fill="#2f6bff"/><ellipse cx="45" cy="87" rx="4.5" ry="7" fill="#14284b"/><circle cx="41" cy="78" r="4" fill="#fff"/><circle cx="49" cy="91" r="2" fill="#fff"/></g>
+    <g class="eye"><ellipse cx="76" cy="82" rx="12" ry="15" fill="#fff" stroke="#2b1b4a" stroke-width="3"/><ellipse cx="75" cy="85" rx="8" ry="11" fill="#2f6bff"/><ellipse cx="75" cy="87" rx="4.5" ry="7" fill="#14284b"/><circle cx="71" cy="78" r="4" fill="#fff"/><circle cx="79" cy="91" r="2" fill="#fff"/></g>
+    <ellipse cx="32" cy="102" rx="7" ry="4" fill="#ff8fb8" opacity=".75"/><ellipse cx="88" cy="102" rx="7" ry="4" fill="#ff8fb8" opacity=".75"/>
+    <path d="M52 108 Q60 117 68 108" fill="#ff5a7a" stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+</div>
+<div id="toast" hidden></div>
+<script src="/lab.js"></script>
+</body>
+</html>

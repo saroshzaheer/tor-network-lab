@@ -1,0 +1,127 @@
+{
+ "random": {
+  "source": "measured",
+  "mode": "live",
+  "params": {
+   "users": 20,
+   "days": 15,
+   "circuits_per_day": 3,
+   "guard_mode": "random",
+   "hops": 3,
+   "compromised": [
+    "Exit2",
+    "Exit5",
+    "R16",
+    "R7"
+   ],
+   "p_corr": 0.532,
+   "p_corr_source": "measured timing attack (top-1, no defence)"
+  },
+  "deanonymised": 0.55,
+  "guard_exposed": 1.0,
+  "curve": {
+   "x": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "deanonymised": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.2,
+    0.2,
+    0.25,
+    0.35,
+    0.35,
+    0.45,
+    0.5,
+    0.55,
+    0.55,
+    0.55,
+    0.55
+   ],
+   "guard_exposed": [
+    0.2,
+    0.35,
+    0.55,
+    0.7,
+    0.7,
+    0.75,
+    0.9,
+    0.95,
+    0.95,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "circuits": 900,
+  "circuits_ok": 820,
+  "circuits_observed": 820,
+  "both_ends_bad": 29,
+  "distinct_guards_per_user": 19.05,
+  "elapsed_s": 100.9
+ },
+ "sticky": {
+  "source": "measured",
+  "mode": "live",
+  "params": {
+   "users": 6,
+   "days": 3,
+   "circuits_per_day": 2,
+   "guard_mode": "sticky",
+   "hops": 3,
+   "compromised": [
+    "Exit2",
+    "Exit5",
+    "R14",
+    "R4",
+    "R7"
+   ],
+   "p_corr": 0.9,
+   "p_corr_source": "given"
+  },
+  "deanonymised": 0.16666666666666666,
+  "guard_exposed": 0.16666666666666666,
+  "curve": {
+   "x": [
+    1,
+    2,
+    3
+   ],
+   "deanonymised": [
+    0.0,
+    0.0,
+    0.16666666666666666
+   ],
+   "guard_exposed": [
+    0.16666666666666666,
+    0.16666666666666666,
+    0.16666666666666666
+   ]
+  },
+  "circuits": 36,
+  "circuits_ok": 36,
+  "circuits_observed": 36,
+  "both_ends_bad": 2,
+  "distinct_guards_per_user": 1.0,
+  "elapsed_s": 7.2
+ }
+}

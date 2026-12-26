@@ -1,0 +1,93 @@
+{
+ "source": "measured",
+ "method": "AF_PACKET capture on lo, lagged Pearson correlation, ground-truth scoring",
+ "repeats": 3,
+ "geo": "on",
+ "results": [
+  {
+   "label": "no defence",
+   "shaping": "off",
+   "n_clients": 6,
+   "n_flows": 141,
+   "top1": 0.5319,
+   "top3": 0.8652,
+   "top1_ci95": [
+    0.4498,
+    0.6123
+   ],
+   "top3_ci95": [
+    0.7991,
+    0.912
+   ],
+   "baseline": 0.1667,
+   "lift": 3.19,
+   "rounds": [
+    0.5833333333333334,
+    0.5208333333333334,
+    0.4888888888888889
+   ],
+   "bytes_a_down": 35473920,
+   "bytes_b_down": 33456729,
+   "amplification": 1.0633,
+   "seconds": 45.0,
+   "bandwidth_overhead": -0.003
+  },
+  {
+   "label": "pad 50% + delay 100 ms",
+   "shaping": "pad=0.5,cover=0,delay=100",
+   "n_clients": 6,
+   "n_flows": 115,
+   "top1": 0.4696,
+   "top3": 0.8,
+   "top1_ci95": [
+    0.3808,
+    0.5603
+   ],
+   "top3_ci95": [
+    0.7177,
+    0.8629
+   ],
+   "baseline": 0.1667,
+   "lift": 2.82,
+   "rounds": [
+    0.5833333333333334,
+    0.5526315789473685,
+    0.2926829268292683
+   ],
+   "bytes_a_down": 43153408,
+   "bytes_b_down": 27777241,
+   "amplification": 1.5513,
+   "seconds": 45.0,
+   "bandwidth_overhead": 0.461
+  },
+  {
+   "label": "pad 100% + cover + delay 300 ms",
+   "shaping": "pad=1,cover=60,delay=300",
+   "n_clients": 6,
+   "n_flows": 91,
+   "top1": 0.5165,
+   "top3": 0.8242,
+   "top1_ci95": [
+    0.4152,
+    0.6164
+   ],
+   "top3_ci95": [
+    0.7333,
+    0.8888
+   ],
+   "baseline": 0.1667,
+   "lift": 3.1,
+   "rounds": [
+    0.5161290322580645,
+    0.4827586206896552,
+    0.5483870967741935
+   ],
+   "bytes_a_down": 47619584,
+   "bytes_b_down": 20180427,
+   "amplification": 2.3631,
+   "seconds": 45.0,
+   "bandwidth_overhead": 1.219
+  }
+ ],
+ "elapsed_s": 158.9
+}

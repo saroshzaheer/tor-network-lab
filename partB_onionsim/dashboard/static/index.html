@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnionSim Control Room</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">&#9673;</span> OnionLab <em>/ OnionSim Control Room</em></div>
+  <div class="stats">
+    <a class="pill" href="/lab" style="color:#ff2bd6;border-color:#ff2bd6;text-decoration:none"><b>&#9654; WAR ROOM</b></a>
+    <span id="st-conn" class="pill off">SSE offline</span>
+    <span class="pill">Circuits <b id="st-circ">0</b></span>
+    <span class="pill">Cells <b id="st-cells">0</b></span>
+    <span class="pill">Alerts <b id="st-alerts">0</b></span>
+    <span class="pill"><i class="dot ord"></i>3-hop &nbsp;<i class="dot oni"></i>6-hop</span>
+  </div>
+</header>
+<noscript><p class="warn">JavaScript is required.</p></noscript>
+
+<main class="grid">
+  <!-- 01 TOPOLOGY -->
+  <section class="panel" id="p1" aria-labelledby="h1">
+    <h2 id="h1"><span class="idx">01</span>Live Circuit Topology &amp; Visibility Inspector</h2>
+    <div class="p1-body">
+      <div class="topo-wrap"><svg id="topo" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="OnionSim network topology"></svg></div>
+      <aside id="inspector" aria-live="polite">
+        <div id="insp-empty" class="insp-empty">Click any node to see what it knows, what is hidden from it, and its live <code>--spy</code> cell dump.</div>
+        <div id="insp-body" hidden>
+          <div class="insp-head"><b id="insp-title"></b><span id="insp-addr" class="dim"></span></div>
+          <div id="insp-roles" class="chips"></div>
+          <h3 class="ok">What this node knows</h3><ul id="insp-knows" class="klist ok"></ul>
+          <h3 class="bad">What is hidden from it</h3><ul id="insp-hidden" class="klist bad"></ul>
+          <h3>Live <code>--spy</code> hex dump <label class="freeze"><input type="checkbox" id="spy-freeze"> freeze</label></h3>
+          <div id="spy-meta" class="dim spy-meta">no cells seen yet</div>
+          <div id="spy-dump" class="hexdump"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 02 ONION PEELING -->
+  <section class="panel" id="p2" aria-labelledby="h2">
+    <h2 id="h2"><span class="idx">02</span>Interactive Onion Peeling Visualizer</h2>
+    <form id="peel-form" class="row" autocomplete="off">
+      <input id="msg" type="text" value="Hello CN Lab" maxlength="498" aria-label="Secret message" spellcheck="false">
+      <button id="btn-send" type="submit" class="btn primary">Send Through Circuit</button>
+      <button id="btn-replay" type="button" class="btn" disabled>Replay</button>
+      <label class="sel">Speed
+        <select id="speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+      </label>
+    </form>
+    <div id="peel-err" class="err" hidden></div>
+    <div class="peel-grid">
+      <div class="onion-viz">
+        <svg id="onion-svg" viewBox="0 0 200 200" aria-label="Onion layers">
+          <circle id="ring-K1" class="ring r1" cx="100" cy="100" r="92"/>
+          <circle id="ring-K2" class="ring r2" cx="100" cy="100" r="68"/>
+          <circle id="ring-K3" class="ring r3" cx="100" cy="100" r="44"/>
+          <circle class="core" cx="100" cy="100" r="24"/>
+          <text x="100" y="104" text-anchor="middle" class="core-t" id="core-t">MSG</text>
+          <text x="100" y="22" text-anchor="middle" class="ring-l l1">K1 Guard</text>
+          <text x="100" y="46" text-anchor="middle" class="ring-l l2">K2 Middle</text>
+          <text x="100" y="70" text-anchor="middle" class="ring-l l3">K3 Exit</text>
+        </svg>
+        <ul id="keys" class="keys"></ul>
+      </div>
+      <div class="stages" id="stages"><div class="dim pad">Type a message and press <b>Send Through Circuit</b>. Hex shown is the real 512-byte cell (CircID | CMD | 507 B payload).</div></div>
+    </div>
+    <div class="track" id="track" aria-label="Circuit track">
+      <div class="tk-node" data-i="0"><b>Client</b></div>
+      <div class="tk-node" data-i="1"><b>Guard</b><span></span></div>
+      <div class="tk-node" data-i="2"><b>Middle</b><span></span></div>
+      <div class="tk-node" data-i="3"><b>Exit</b><span></span></div>
+      <div class="tk-node" data-i="4"><b>Server</b><span></span></div>
+      <i class="tk-dot" id="dot"></i>
+    </div>
+    <div id="recovered" class="recovered" hidden></div>
+  </section>
+
+  <!-- 03 CATCH THE TEACHER -->
+  <section class="panel" id="p3" aria-labelledby="h3">
+    <h2 id="h3"><span class="idx">03</span>&ldquo;Catch the Teacher&rdquo; Correlation &amp; Defence Control</h2>
+    <div class="ctl">
+      <label>Padding Overhead <output id="o-pad">0%</output>
+        <input id="pad" type="range" min="0" max="100" step="1" value="0"></label>
+      <label>Random Delay Max <output id="o-dly">0 ms</output>
+        <input id="dly" type="range" min="0" max="300" step="5" value="0"></label>
+      <label class="sel">Clients
+        <select id="nclients"><option>5</option><option>10</option><option selected>20</option><option>40</option></select></label>
+      <label class="sel">Trials
+        <select id="trials"><option>4</option><option selected>8</option><option>16</option></select></label>
+    </div>
+    <div class="row wrap">
+      <button id="btn-run" class="btn primary">Run Live Correlation Test</button>
+      <button id="btn-sweep-pad" class="btn">Sweep padding</button>
+      <button id="btn-sweep-dly" class="btn">Sweep delay</button>
+      <button id="btn-clear" class="btn">Clear</button>
+      <span id="corr-status" class="dim" role="status"></span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Attacker Top-1</span><b id="k-acc" class="red">&ndash;</b></div>
+      <div class="kpi"><span>Random 1/N</span><b id="k-base">&ndash;</b></div>
+      <div class="kpi"><span>Bandwidth overhead</span><b id="k-ov" class="am">&ndash;</b></div>
+      <div class="kpi"><span>Added latency</span><b id="k-lat" class="cy">&ndash;</b></div>
+    </div>
+    <div class="charts">
+      <figure><div class="cbox"><canvas id="ch-ov"></canvas></div><figcaption>Accuracy vs bandwidth overhead</figcaption></figure>
+      <figure><div class="cbox"><canvas id="ch-lat"></canvas></div><figcaption>Accuracy vs added latency</figcaption></figure>
+    </div>
+    <div id="chart-fallback" class="dim" hidden></div>
+  </section>
+
+  <!-- 04 ALERTS -->
+  <section class="panel" id="p4" aria-labelledby="h4">
+    <h2 id="h4"><span class="idx">04</span>Evil Exit &amp; Security Alerts Feed</h2>
+    <div class="matrix">
+      <div class="mcell" id="m-http"><span>HTTP via evil exit</span><b>NO DATA</b><small>0 events</small></div>
+      <div class="mcell" id="m-https"><span>HTTPS via evil exit</span><b>NO DATA</b><small>0 events</small></div>
+      <div class="mcell" id="m-onion"><span>.onion service</span><b>NO DATA</b><small>0 events</small></div>
+    </div>
+    <div class="row wrap">
+      <button class="btn danger" data-atk="tamper">Tamper cell</button>
+      <button class="btn warn" data-atk="replay">Replay cell</button>
+      <button class="btn mag" data-atk="evil_exit" data-proto="http">Evil exit &rarr; HTTP</button>
+      <button class="btn ok" data-atk="evil_exit" data-proto="https">Evil exit &rarr; HTTPS</button>
+      <button class="btn ok" data-atk="evil_exit" data-proto="onion">Evil exit &rarr; .onion</button>
+    </div>
+    <div class="chips" id="filters" role="tablist">
+      <button class="chip on" data-f="all">All <b id="c-all">0</b></button>
+      <button class="chip" data-f="tamper">DESTROY <b id="c-tamper">0</b></button>
+      <button class="chip" data-f="replay">Replay <b id="c-replay">0</b></button>
+      <button class="chip" data-f="evil">Evil-exit <b id="c-evil">0</b></button>
+    </div>
+    <ul id="feed" class="feed" aria-live="polite"></ul>
+  </section>
+</main>
+<div id="toast" class="toast" hidden></div>
+</body>
+</html>
